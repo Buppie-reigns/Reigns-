@@ -1,73 +1,43 @@
 # Reign WhatsApp Bot
 
-A Python webhook starter for the official Meta WhatsApp Cloud API.
+A personal WhatsApp automation bot built with Node.js and Baileys, designed to run on Railway.
 
-## Current features
+## Features
 
-- Meta webhook verification (GET /webhook)
-- Incoming WhatsApp message handling (POST /webhook)
-- Basic text commands: hello, menu, help, about
-- Outbound replies through the official WhatsApp Cloud API
-- Optional webhook signature validation using the Meta App Secret
-- Gunicorn start command for deployment
+- Connects to your existing WhatsApp account by scanning a QR code from Linked Devices.
+- Replies to private text messages with a simple command menu.
+- Commands: `menu`, `about`, `ping`, and `time`.
+- Reconnects after temporary connection drops.
+- Saves the WhatsApp login session in a configurable directory.
 
-## Important: personal WhatsApp numbers
+## Deploy on Railway
 
-This project uses the official WhatsApp Business Platform Cloud API. A regular WhatsApp Messenger number cannot simply be connected while remaining registered as a normal personal Messenger account.
+1. Sign in to Railway and create a new project from this GitHub repository.
+2. Add a persistent Volume to the service and mount it at `/data`.
+3. Add the environment variable `AUTH_DIR=/data/auth_info`.
+4. Deploy using the default Node.js build. The start command is `npm start`.
+5. Open the deployment logs. Find the QR code printed by the bot.
+6. On your phone, open WhatsApp > Linked devices > Link a device, then scan the QR code.
+7. Keep the Railway volume attached. It stores the linked-device session so the bot does not need a new QR scan after every restart.
 
-Before connecting your existing number:
-1. Back up your WhatsApp chats.
-2. Consider moving the number from WhatsApp Messenger to the WhatsApp Business app, keeping the same number.
-3. Check the number's eligibility for WhatsApp Business Platform onboarding. Coexistence, where supported, can allow the Business app and Cloud API to work together.
-4. Do not delete or deregister the account until you understand the migration consequences and have confirmed the onboarding path.
+Use only one running replica for this bot because the same WhatsApp session should not be opened by multiple instances simultaneously.
 
-## Run locally
+## Local development
 
-1. Install Python 3.11 or newer.
-2. Create and activate a virtual environment.
-3. Install dependencies:
+Requires Node.js 20 or newer.
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+```bash
+npm install
+npm start
+```
 
-4. Copy `.env.example` to `.env` and fill in the values from Meta for Developers.
-5. Start the app:
+The QR code will appear in the terminal. Scan it using WhatsApp > Linked devices > Link a device.
 
-   ```bash
-   python app.py
-   ```
+## Important notes
 
-The health endpoint is `/`. The Meta webhook endpoint is `/webhook`.
-
-## Meta configuration
-
-Create a Meta app with the WhatsApp product/use case, configure a WhatsApp Business Account and phone number, and obtain:
-- A WhatsApp access token
-- The phone number ID (not the visible phone number)
-- Your Meta app secret
-- A webhook verification token you choose yourself
-
-Set the webhook callback URL to:
-
-`https://YOUR_PUBLIC_HOST/webhook`
-
-Use the same `VERIFY_TOKEN` value in your hosting environment and Meta's webhook configuration. Subscribe to the `messages` webhook field.
-
-## Deployment
-
-Deploy this repository to a Python web host that supports GitHub deployments and HTTPS. Configure all environment variables in the host dashboard; do not put secrets in source code or GitHub.
-
-Set:
-- Build command: `pip install -r requirements.txt`
-- Start command: `gunicorn app:app --bind 0.0.0.0:$PORT`
-
-After deployment, use the public HTTPS URL plus `/webhook` in Meta's webhook settings.
-
-## Security notes
-
-- Keep access tokens and app secrets out of GitHub.
-- Use a long, private webhook verification token.
-- Set `META_APP_SECRET` in production so webhook signatures are checked.
-- Use only the official Meta API. Do not automate WhatsApp Web with unofficial libraries.
-- Respect WhatsApp's messaging policies, templates, opt-in requirements, and customer service window.
+- This project uses Baileys, an unofficial WhatsApp Web integration. It is not provided, supported, or endorsed by Meta/WhatsApp.
+- Unofficial integrations may break when WhatsApp changes its systems and may carry account restriction or suspension risk. Use it responsibly and at your own risk.
+- Do not use this bot for bulk unsolicited messages, spam, harassment, or other policy-violating activity.
+- Keep the Railway volume private. It contains login credentials that can give access to your WhatsApp account.
+- Never upload the `auth_info` directory or session files to GitHub or share them with anyone.
+- This starter intentionally ignores group chats and status updates.
